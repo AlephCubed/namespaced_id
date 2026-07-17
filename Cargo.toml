@@ -1,0 +1,16 @@
+[package]
+name = "namespaced_id"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+serde = ["smol_str/serde", "dep:serde"]
+
+[dependencies]
+bevy_reflect = { version = "0.19", default-features = false, features = [
+  "smol_str",
+], optional = true }
+serde = { version = "1.0", default-features = false, features = [
+  "derive",
+], optional = true }
+smol_str = "0.2"
