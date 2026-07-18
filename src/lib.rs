@@ -3,6 +3,9 @@ use smol_str::SmolStr;
 use std::fmt::{Display, Formatter};
 use std::marker::PhantomData;
 
+#[cfg(feature = "bevy_reflect")]
+use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
+
 pub use std::str::FromStr;
 
 /// An ID consisting of a namespace and path portion, with a colon as separator.
@@ -21,8 +24,16 @@ pub use std::str::FromStr;
 /// There are also methods to convert to/from different ID types ([`convert_from`](Self::convert_from) & [`convert_to`](Self::convert_to)),
 /// and unit IDs ([`from_unit`](Self::from_unit) & [`into_unit`](Self::into_unit)).
 #[derive_where(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
-#[cfg_attr(feature = "serde", derive_where(Serialize))]
-#[cfg_attr(feature = "bevy_reflect", derive(bevy_reflect::Reflect))]
+#[cfg_attr(
+    feature = "bevy_reflect",
+    derive(bevy_reflect::Reflect),
+    reflect(opaque),
+    reflect(where T: Send + Sync + 'static),
+)]
+#[cfg_attr(
+    all(feature = "serde", feature = "bevy_reflect"),
+    reflect(Serialize, Deserialize)
+)]
 pub struct NamespacedId<T = ()> {
     namespace: SmolStr,
     path: SmolStr,
@@ -107,6 +118,16 @@ impl<'de, T> serde::Deserialize<'de> for NamespacedId<T> {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let s = String::deserialize(deserializer)?;
         s.parse().map_err(serde::de::Error::custom)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<T> serde::Serialize for NamespacedId<T> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(&self.to_string())
     }
 }
 
