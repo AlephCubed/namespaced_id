@@ -2,25 +2,19 @@ use derive_where::derive_where;
 use smol_str::SmolStr;
 use std::fmt::{Display, Formatter};
 use std::marker::PhantomData;
-use std::str::FromStr;
+
+pub use std::str::FromStr;
 
 /// An ID consisting of a namespace and path portion, with a colon as separator.
 /// ```rust
-/// # use namespaced_id::*;
+/// use namespaced_id::*;
 ///
-/// let id = NamespacedId::from_str("namespace:path").unwrap();
-/// ```
-/// # Typed Namespaces
-/// The generic argument `T` (which defaults to unit, `()`) can be used to separate different ID types.
-///
-/// ```rust
-/// # use namespaced_id::*;
-/// # pub struct Entity;
-/// # pub struct Item;
-///
-/// pub type EntityId = NamespacedId<Entity>;
+/// pub struct Item;
 /// pub type ItemId = NamespacedId<Item>;
+///
+/// let id = ItemId::from_str("namespace:path").unwrap();
 /// ```
+/// The generic argument `T` (which defaults to unit, `()`) can be used to separate different ID types.
 /// This way, you can never accidentally pass an `ItemId` to a function that expects an `EntityId`,
 /// or vice versa.
 ///
