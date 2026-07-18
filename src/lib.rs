@@ -160,3 +160,76 @@ impl Display for NamespacedIdError {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new() {
+        assert_eq!(
+            NamespacedId::<()>::new("core", "item_name"),
+            Ok(NamespacedId {
+                namespace: "core".into(),
+                path: "item_name".into(),
+                marker: PhantomData,
+            })
+        );
+    }
+
+    #[test]
+    fn new_empty() {
+        assert_eq!(
+            NamespacedId::<()>::new("", "item_name"),
+            Err(NamespacedIdError::MissingNamespace)
+        );
+        assert_eq!(
+            NamespacedId::<()>::new("name_space", ""),
+            Err(NamespacedIdError::MissingPath)
+        );
+    }
+
+    #[test]
+    fn new_whitespace() {
+        assert_eq!(
+            NamespacedId::<()>::new("name space", "item_name"),
+            Err(NamespacedIdError::ContainsWhitespace)
+        );
+        assert_eq!(
+            NamespacedId::<()>::new("name_space", "item name"),
+            Err(NamespacedIdError::ContainsWhitespace)
+        );
+    }
+
+    #[test]
+    fn new_extra_colon() {
+        assert_eq!(
+            NamespacedId::<()>::new("name:space", "item_name"),
+            Err(NamespacedIdError::MultipleColon)
+        );
+        assert_eq!(
+            NamespacedId::<()>::new("name_space", "item:name"),
+            Err(NamespacedIdError::MultipleColon)
+        );
+    }
+
+    #[test]
+    fn from_str() {
+        assert_eq!(
+            NamespacedId::<()>::from_str("core:item_name"),
+            Ok(NamespacedId {
+                namespace: "core".into(),
+                path: "item_name".into(),
+                marker: PhantomData,
+            })
+        );
+    }
+
+    #[test]
+    fn from_str_missing_colon() {
+        assert_eq!(
+            NamespacedId::<()>::from_str("item_name"),
+            Err(NamespacedIdError::MissingColon)
+        );
+    }
+}
