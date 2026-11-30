@@ -7,7 +7,7 @@ edition = "2024"
 serde = ["smol_str/serde", "dep:serde"]
 
 [dependencies]
-bevy_reflect = { version = "0.19", default-features = false, features = [
+bevy_reflect = { version = "0.20", default-features = false, features = [
   "smol_str",
 ], optional = true }
 derive-where = { version = "1.6", features = ["serde"] }
